@@ -1,6 +1,8 @@
 # pdf2md
 
-扫描版 PDF 转 Markdown，公式输出 LaTeX。跑的是 MiniCPM-OCR 加 llama.cpp。
+扫描版 PDF 转 Markdown，公式输出 LaTeX。模型是 MiniCPM-OCR。
+
+两种跑法。本地用 llama.cpp，命令行为主，`pdf2md.py`。云端调 ModelBest 的开放接口，带图形界面，`ocr_gui.py`。前者要显卡和 1.4 GB 模型，后者要 API Key，按需选。
 
 适合教材、习题集、讲义这类公式密集的扫描件。文字版 PDF 别绕这一圈，PyMuPDF 直接抽文本又快又准。
 
@@ -116,6 +118,30 @@ pdf2md.exe 高等数学.pdf           # 用打包好的 exe
 python pdf2md.py 高等数学.pdf --pages 100,150,200 -o 试水.md
 python pdf2md.py 高等数学.pdf -o 全书.md
 ```
+
+## 图形界面（走云端 API）
+
+`ocr_gui.py` 是另一条路：不开本地模型，把每页图片发给 ModelBest 开放平台的接口识别。机器弱、没装模型、或者只想跑几页的时候用这个。
+
+```bash
+pip install pymupdf pillow requests
+python ocr_gui.py
+```
+
+需要 API Key，在 <https://platform.modelbest.cn> 注册后创建。填进界面点「测试连接」，会拉一次模型列表，顺便确认 Key 和模型名对不对。
+
+**两种调用方式**，界面上可切换：
+
+| 方式 | 接口 | 提示词 |
+|---|---|---|
+| 文档解析 | `POST /v1/document-parse` | 不支持，服务端自己做版面分析 |
+| 对话 | `POST /v1/chat/completions` | 支持，可以改 |
+
+默认走文档解析。它返回的已经是排好版的 Markdown，表格是 HTML，公式是 LaTeX，所以清洗关掉也不影响。对话方式返回的内容和本地版一样带寒暄和伪公式，把「清洗输出」开着。
+
+其余行为和命令行版一致：每页一张图单独请求，结果落在 `.<文件名>.parts/`，中断重跑接着来，空白页跳过，默认并发 3。
+
+API Key 存在 `%APPDATA%\pdf2md-gui\config.json`，只在本机。不想留就取消「记住」。
 
 ## 用法
 
