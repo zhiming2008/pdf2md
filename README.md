@@ -121,6 +121,8 @@ python pdf2md.py 高等数学.pdf -o 全书.md
 
 ## 图形界面（走云端 API）
 
+![界面](screenshot.png)
+
 `ocr_gui.py` 是另一条路：不开本地模型，把每页图片发给 ModelBest 开放平台的接口识别。机器弱、没装模型、或者只想跑几页的时候用这个。
 
 ```bash
